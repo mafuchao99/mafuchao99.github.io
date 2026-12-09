@@ -1,0 +1,17 @@
+{{ define "main" }}
+<div class="page-shell">
+  <h1 class="page-heading">{{ .Title | default "文章" }}</h1>
+  <p class="page-lead">共 {{ len .Pages }} 篇文章。</p>
+  <ul class="archive-list">
+    {{ range .Pages.ByDate.Reverse }}
+    <li class="archive-row">
+      <a href="{{ .RelPermalink }}">
+        <span class="archive-date">{{ .Date.Format "2006-01-02" }}</span>
+        <span class="archive-title">{{ .Title }}</span>
+        {{ with .Params.categories }}<span class="archive-cat">{{ index . 0 }}</span>{{ end }}
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</div>
+{{ end }}

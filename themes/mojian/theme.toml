@@ -1,0 +1,4 @@
+name = "Mojian"
+license = "MIT"
+description = "Minimal warm paper-and-ink editorial theme for personal Markdown blogs"
+min_version = "0.146.0"

@@ -1,0 +1,22 @@
+{{ define "main" }}
+{{- $isTag := eq .Data.Plural "tags" -}}
+<div class="page-shell">
+  <div class="article-topbar">
+    <a class="back-link" href="{{ printf "/%s/" .Data.Plural | relURL }}">← 返回全部{{ if $isTag }}标签{{ else }}分类{{ end }}</a>
+  </div>
+  <h1 class="page-heading">{{ if $isTag }}# {{ end }}{{ .Title }}</h1>
+  <p class="page-lead">共 {{ len .Pages }} 篇相关文章。</p>
+
+  <ul class="archive-list">
+    {{ range .Pages.ByDate.Reverse }}
+    <li class="archive-row">
+      <a href="{{ .RelPermalink }}">
+        <span class="archive-date">{{ .Date.Format "2006-01-02" }}</span>
+        <span class="archive-title">{{ .Title }}</span>
+        {{ with .Params.categories }}<span class="archive-cat">{{ index . 0 }}</span>{{ end }}
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</div>
+{{ end }}

@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{- $isTag := eq .Data.Plural "tags" -}}
+{{- $heading := cond $isTag "标签" "分类" -}}
+<div class="page-shell">
+  <h1 class="page-heading">{{ $heading }}</h1>
+  <p class="page-lead">共 {{ len .Data.Terms }} 个{{ $heading }}，点击查看对应文章。</p>
+
+  <div class="tag-cloud">
+    {{ range .Data.Terms.ByCount }}
+    <a class="tag-cloud-btn" href="{{ .Page.RelPermalink }}">
+      {{ if $isTag }}# {{ end }}{{ .Page.LinkTitle }} <span class="tag-count">{{ .Count }}</span>
+    </a>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

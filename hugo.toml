@@ -1,0 +1,38 @@
+baseURL = "https://mafuchao99.github.io/"
+locale = "zh-CN"
+defaultContentLanguage = "zh-cn"
+title = "未完成日志"
+theme = "mojian"
+hasCJKLanguage = true
+enableRobotsTXT = true
+
+[params]
+  heroTitle = "人始终在途中，思想也一样。"
+  author = "mafuchao99"
+
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+  [markup.highlight]
+    codeFences = true
+    guessSyntax = true
+    lineNos = false
+    noClasses = true
+    style = "monokai"
+    tabWidth = 2
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+    ordered = false
+
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
+
+[permalinks]
+  posts = "/posts/:slugorcontentbasename/"

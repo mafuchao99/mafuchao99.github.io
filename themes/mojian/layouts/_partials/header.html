@@ -1,0 +1,31 @@
+{{- $current := .RelPermalink -}}
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href="{{ "/" | relURL }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M19.88 13.39A8 8 0 1 1 12.7 4.03" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="18.35" cy="7.13" r="1.55" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">{{ site.Title }}</span>
+        {{ with site.Params.tagline }}<span class="brand-tagline">{{ . }}</span>{{ end }}
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="博客导航">
+      <a class="nav-link{{ if or .IsHome (eq .Section "posts") }} is-active{{ end }}" href="{{ "/" | relURL }}">文章</a>
+      <a class="nav-link{{ if eq .Layout "archive" }} is-active{{ end }}" href="{{ "/archive/" | relURL }}">归档</a>
+      <a class="nav-link{{ if eq .Data.Plural "tags" }} is-active{{ end }}" href="{{ "/tags/" | relURL }}">标签</a>
+      <a class="nav-link{{ if eq .Layout "about" }} is-active{{ end }}" href="{{ "/about/" | relURL }}">关于</a>
+    </nav>
+
+    <div class="site-actions">
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换明暗主题" title="切换明暗主题">
+        <span id="theme-label">夜读</span>
+      </button>
+      <a class="rss-link" href="{{ "/index.xml" | relURL }}" title="RSS 订阅">RSS</a>
+    </div>
+  </div>
+</header>

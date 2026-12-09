@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <style>
+    .mark-stroke { stroke: #b84a39; }
+    .mark-dot { fill: #b84a39; }
+    @media (prefers-color-scheme: dark) {
+      .mark-stroke { stroke: #e07a5f; }
+      .mark-dot { fill: #e07a5f; }
+    }
+  </style>
+  <path class="mark-stroke" d="M19.88 13.39A8 8 0 1 1 12.7 4.03" stroke-width="2.1" stroke-linecap="round"/>
+  <circle class="mark-dot" cx="18.35" cy="7.13" r="1.65"/>
+</svg>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "zh-CN" }}">
+<head>
+  {{- partial "head.html" . -}}
+</head>
+<body class="{{ block "body_class" . }}{{ end }}">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  {{- partial "header.html" . -}}
+
+  <main class="site-main" id="main" tabindex="-1">
+    {{- block "main" . }}{{ end -}}
+  </main>
+
+  {{- partial "footer.html" . -}}
+
+  {{- $js := resources.Get "js/main.js" | minify | fingerprint -}}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

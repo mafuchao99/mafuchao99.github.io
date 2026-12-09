@@ -1,0 +1,26 @@
+{{ define "main" }}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+<div class="page-shell">
+  <h1 class="page-heading">{{ .Title }}</h1>
+  <p class="page-lead">按时间顺序整理的全部文章，共 {{ len $posts }} 篇。</p>
+
+  {{ range $posts.GroupByDate "2006" }}
+  <section>
+    <h2 class="archive-year">{{ .Key }} <span>{{ len .Pages }} 篇</span></h2>
+    <ul class="archive-list">
+      {{ range .Pages }}
+      <li class="archive-row">
+        <a href="{{ .RelPermalink }}">
+          <span class="archive-date">{{ .Date.Format "01-02" }}</span>
+          <span class="archive-title">{{ .Title }}</span>
+          {{ with .Params.categories }}<span class="archive-cat">{{ index . 0 }}</span>{{ end }}
+        </a>
+      </li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ else }}
+  <div class="empty-state">暂无文章</div>
+  {{ end }}
+</div>
+{{ end }}
