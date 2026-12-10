@@ -10,7 +10,14 @@
       </span>
       <span class="brand-copy">
         <span class="brand-name">{{ site.Title }}</span>
-        {{ with site.Params.tagline }}<span class="brand-tagline">{{ . }}</span>{{ end }}
+        {{- with site.Params.tagline }}
+        <span class="brand-tagline">
+          {{- range $i, $part := split . "·" -}}
+            {{- if gt $i 0 }}<span class="brand-tagline-dot" aria-hidden="true">·</span>{{ end -}}
+            {{- strings.TrimSpace $part -}}
+          {{- end -}}
+        </span>
+        {{- end }}
       </span>
     </a>
 
@@ -23,6 +30,9 @@
 
     <div class="site-actions">
       <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换明暗主题" title="切换明暗主题">
+        <span class="theme-icon" id="theme-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 14.4A8.2 8.2 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
         <span id="theme-label">夜读</span>
       </button>
     </div>

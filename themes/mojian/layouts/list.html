@@ -1,7 +1,12 @@
 {{ define "main" }}
 <div class="page-shell">
-  <h1 class="page-heading">{{ .Title | default "文章" }}</h1>
-  <p class="page-lead">共 {{ len .Pages }} 篇文章。</p>
+  <header class="filter-bar">
+    <h1 class="filter-heading">{{ .Title | default "文章" }}</h1>
+    {{- if gt (len .Pages) 0 }}
+    <p class="filter-meta">共 <strong>{{ len .Pages }}</strong> 篇</p>
+    {{- end }}
+  </header>
+  {{- if gt (len .Pages) 0 }}
   <ul class="archive-list">
     {{ range .Pages.ByDate.Reverse }}
     <li class="archive-row">
@@ -13,5 +18,8 @@
     </li>
     {{ end }}
   </ul>
+  {{- else }}
+  <div class="empty-state home-empty"><span class="empty-dot" aria-hidden="true"></span>暂未落笔，静候第一篇。</div>
+  {{- end }}
 </div>
 {{ end }}

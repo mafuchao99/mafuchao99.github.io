@@ -5,15 +5,17 @@
   {{- $totalWords = add $totalWords .WordCount -}}
 {{- end -}}
 <div class="page-shell">
-  <h1 class="page-heading">{{ .Title }}</h1>
-  <p class="archive-stats">
-    <span>共 <strong>{{ len $posts }}</strong> 篇文稿</span>
-    <span>累计 <strong>{{ lang.FormatNumberCustom 0 $totalWords }}</strong> 字</span>
-    {{ if $posts }}
-      {{ $latestDate := (index $posts 0).Date.Format "2006-01-02" }}
-      <span>最近更新 <strong><time datetime="{{ $latestDate }}">{{ $latestDate }}</time></strong></span>
-    {{ end }}
-  </p>
+  <header class="filter-bar">
+    <h1 class="filter-heading">{{ .Title }}</h1>
+    {{- if $posts }}
+    <p class="filter-meta">
+      <span>共 <strong>{{ len $posts }}</strong> 篇</span>
+      <span><strong>{{ lang.FormatNumberCustom 0 $totalWords }}</strong> 字</span>
+      {{- $latestDate := (index $posts 0).Date.Format "2006-01-02" }}
+      <span>更新于 <time datetime="{{ $latestDate }}">{{ $latestDate }}</time></span>
+    </p>
+    {{- end }}
+  </header>
 
   {{ range $posts.GroupByDate "2006" }}
   <section>
@@ -31,7 +33,7 @@
     </ul>
   </section>
   {{ else }}
-  <div class="empty-state">暂无文章</div>
+  <div class="empty-state home-empty"><span class="empty-dot" aria-hidden="true"></span>暂无归档，落笔后按年收录于此。</div>
   {{ end }}
 </div>
 {{ end }}

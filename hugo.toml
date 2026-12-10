@@ -7,7 +7,7 @@ hasCJKLanguage = true
 enableRobotsTXT = true
 
 [params]
-  heroTitle = "人始终在途中，思想也一样！"
+  tagline = "乘兴而行 · 兴尽亦行"
   author = "mafuchao99"
 
 [taxonomies]

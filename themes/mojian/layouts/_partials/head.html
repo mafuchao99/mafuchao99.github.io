@@ -7,8 +7,8 @@
 {{- else if and (eq .Kind "taxonomy") (eq .Data.Plural "categories") -}}
   {{- $pageTitle = "分类" -}}
 {{- end -}}
-<title>{{ if .IsHome }}{{ site.Title }}{{ with site.Params.tagline }} · {{ . }}{{ end }}{{ else }}{{ $pageTitle }} · {{ site.Title }}{{ end }}</title>
-{{- $desc := .Summary | default site.Params.heroDesc | default site.Params.heroTitle | default site.Title | plainify | truncate 160 -}}
+<title>{{ if .IsHome }}{{ site.Title }}{{ with site.Params.tagline }} — {{ . }}{{ end }}{{ else }}{{ $pageTitle }} · {{ site.Title }}{{ end }}</title>
+{{- $desc := .Summary | default site.Params.description | default site.Params.tagline | default site.Title | plainify | truncate 160 -}}
 <meta name="description" content="{{ $desc }}">
 <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
 <meta property="og:description" content="{{ $desc }}">

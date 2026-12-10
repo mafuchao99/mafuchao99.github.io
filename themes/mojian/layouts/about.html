@@ -1,14 +1,24 @@
 {{ define "main" }}
 <article class="page-shell">
-  <header class="article-header">
-    <div class="post-meta-row">
-      <span class="category-label">关于</span>
-      {{ if not .Date.IsZero }}<span>更新于 {{ .Date.Format "2006-01-02" }}</span>{{ end }}
-    </div>
-    <h1 class="article-title">{{ .Title }}</h1>
+  <header class="filter-bar">
+    <h1 class="filter-heading">{{ .Title }}</h1>
+    {{- if not .Date.IsZero }}
+    <p class="filter-meta">更新于 <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
+    {{- end }}
   </header>
-  <div class="prose">
+  <div class="prose about-prose">
     {{ .Content }}
   </div>
+  {{- with site.Params.tagline }}
+  <p class="about-sign">
+    <span class="about-sign-rule" aria-hidden="true"></span>
+    <span>
+      {{- range $i, $part := split . "·" -}}
+        {{- if gt $i 0 }}<span class="brand-tagline-dot" aria-hidden="true">·</span>{{ end -}}
+        {{- strings.TrimSpace $part -}}
+      {{- end -}}
+    </span>
+  </p>
+  {{- end }}
 </article>
 {{ end }}

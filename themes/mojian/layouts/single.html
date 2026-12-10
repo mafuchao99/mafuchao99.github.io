@@ -6,7 +6,18 @@
   <article class="article-main">
     <div class="article-topbar">
       <a class="back-link" href="{{ "/" | relURL }}">← 返回文章列表</a>
-      {{ if .Draft }}<span class="draft-badge">草稿</span>{{ end }}
+      <div class="article-badges">
+        {{ with .Params.status }}
+        <span class="status-badge">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.88 13.39A8 8 0 1 1 12.7 4.03" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            <circle cx="18.35" cy="7.13" r="1.7" fill="currentColor"/>
+          </svg>
+          <span>{{ . }}</span>
+        </span>
+        {{ end }}
+        {{ if .Draft }}<span class="draft-badge">草稿</span>{{ end }}
+      </div>
     </div>
 
     <header class="article-header">
@@ -15,7 +26,10 @@
           {{- $cat := index . 0 -}}
           <a class="category-label" href="{{ printf "/categories/%s/" (urlize $cat) | relURL }}">{{ $cat }}</a>
         {{ end }}
-        {{ if not .Date.IsZero }}<span>{{ .Date.Format "2006-01-02" }}</span>{{ end }}
+        {{ if not .Date.IsZero }}<span>发布于 <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></span>{{ end }}
+        {{- if and (not .Lastmod.IsZero) (not .Date.IsZero) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+        <span class="meta-revised">修订于 <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2006-01-02" }}</time></span>
+        {{- end }}
         <span>约 {{ .ReadingTime }} 分钟 · {{ .WordCount }} 字</span>
       </div>
       <h1 class="article-title">{{ .Title }}</h1>
@@ -57,4 +71,14 @@
   </aside>
   {{ end }}
 </div>
+
+<button type="button" class="back-to-top" id="back-to-top" aria-label="回到顶部" title="回到顶部">
+  <svg class="back-to-top-ring" viewBox="0 0 40 40" aria-hidden="true">
+    <circle class="ring-track" cx="20" cy="20" r="18" />
+    <circle class="ring-progress" id="back-to-top-progress" cx="20" cy="20" r="18" />
+  </svg>
+  <svg class="back-to-top-arrow" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 17.5V6.5M7 11.5 12 6.5l5 5" />
+  </svg>
+</button>
 {{ end }}

@@ -2,9 +2,14 @@
 {{- $isTag := eq .Data.Plural "tags" -}}
 {{- $heading := cond $isTag "标签" "分类" -}}
 <div class="page-shell">
-  <h1 class="page-heading">{{ $heading }}</h1>
-  <p class="page-lead">共 {{ len .Data.Terms }} 个{{ $heading }}，点击查看对应文章。</p>
+  <header class="filter-bar">
+    <h1 class="filter-heading">{{ $heading }}</h1>
+    {{- if gt (len .Data.Terms) 0 }}
+    <p class="filter-meta">共 <strong>{{ len .Data.Terms }}</strong> 个{{ $heading }}</p>
+    {{- end }}
+  </header>
 
+  {{- if gt (len .Data.Terms) 0 }}
   <div class="tag-cloud">
     {{ range .Data.Terms.ByCount }}
     <a class="tag-cloud-btn" href="{{ .Page.RelPermalink }}">
@@ -12,5 +17,8 @@
     </a>
     {{ end }}
   </div>
+  {{- else }}
+  <div class="empty-state home-empty"><span class="empty-dot" aria-hidden="true"></span>暂无{{ $heading }}，随文而生的脉络会汇集于此。</div>
+  {{- end }}
 </div>
 {{ end }}
