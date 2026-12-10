@@ -1,8 +1,19 @@
 {{ define "main" }}
 {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- $totalWords := 0 -}}
+{{- range $posts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+{{- end -}}
 <div class="page-shell">
   <h1 class="page-heading">{{ .Title }}</h1>
-  <p class="page-lead">按时间顺序整理的全部文章，共 {{ len $posts }} 篇。</p>
+  <p class="archive-stats">
+    <span>共 <strong>{{ len $posts }}</strong> 篇文稿</span>
+    <span>累计 <strong>{{ lang.FormatNumberCustom 0 $totalWords }}</strong> 字</span>
+    {{ if $posts }}
+      {{ $latestDate := (index $posts 0).Date.Format "2006-01-02" }}
+      <span>最近更新 <strong><time datetime="{{ $latestDate }}">{{ $latestDate }}</time></strong></span>
+    {{ end }}
+  </p>
 
   {{ range $posts.GroupByDate "2006" }}
   <section>

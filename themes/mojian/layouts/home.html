@@ -1,40 +1,33 @@
 {{ define "main" }}
 {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
-{{- $totalWords := 0 -}}
-{{- range $posts -}}
-  {{- $totalWords = add $totalWords .WordCount -}}
-{{- end -}}
 {{- $featuredList := where $posts "Params.featured" true -}}
-{{- $featured := cond (gt (len $featuredList) 0) (index $featuredList 0) (cond (gt (len $posts) 0) (index $posts 0) nil) -}}
+{{- $featured := cond (gt (len $featuredList) 0) (index $featuredList 0) nil -}}
 
 <section class="hero-intro">
   {{ with site.Params.heroKicker }}<p class="hero-kicker">{{ . }}</p>{{ end }}
   <h1 class="hero-title">{{ site.Params.heroTitle | default site.Title }}</h1>
   {{ with site.Params.heroDesc }}<p class="hero-desc">{{ . }}</p>{{ end }}
-  <div class="hero-stats">
-    <span>共 <strong>{{ len $posts }}</strong> 篇文稿</span>
-    <span>累计 <strong>{{ lang.FormatNumberCustom 0 $totalWords }}</strong> 字</span>
-    {{ with (index $posts 0) }}<span>最近更新 <strong>{{ .Date.Format "2006-01-02" }}</strong></span>{{ end }}
-  </div>
 </section>
 
 {{ with $featured }}
 <section class="featured-section" id="featured-section" aria-label="置顶推荐">
-  <a class="featured-card" href="{{ .RelPermalink }}">
-    <div class="post-meta-row">
-      <span class="featured-badge">精选置顶</span>
-      {{ with .Params.categories }}<span class="category-label">{{ index . 0 }}</span>{{ end }}
-      <span>{{ .Date.Format "2006-01-02" }}</span>
-      <span>约 {{ .ReadingTime }} 分钟 · {{ .WordCount }} 字</span>
-    </div>
-    <h2 class="featured-title">{{ .Title }}</h2>
-    <p class="featured-summary">{{ .Params.summary | default (.Summary | plainify | truncate 130) }}</p>
-    {{ with .Params.tags }}
+  <article class="featured-card">
+    <a class="featured-post-link" href="{{ .RelPermalink }}">
+      <div class="post-meta-row">
+        <span class="featured-badge">精选置顶</span>
+        {{ with .Params.categories }}<span class="category-label">{{ index . 0 }}</span>{{ end }}
+        <span>{{ .Date.Format "2006-01-02" }}</span>
+        <span>约 {{ .ReadingTime }} 分钟 · {{ .WordCount }} 字</span>
+      </div>
+      <h2 class="featured-title">{{ .Title }}</h2>
+      <p class="featured-summary">{{ .Params.summary | default (.Summary | plainify | truncate 130) }}</p>
+    </a>
+    {{ with .GetTerms "tags" }}
     <div class="tag-list">
-      {{ range . }}<span class="tag-chip"># {{ . }}</span>{{ end }}
+      {{ range . }}<a class="tag-chip" href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>{{ end }}
     </div>
     {{ end }}
-  </a>
+  </article>
 </section>
 {{ end }}
 
