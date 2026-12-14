@@ -1,24 +1,14 @@
 {{ define "main" }}
 <article class="page-shell">
-  <header class="filter-bar">
-    <h1 class="filter-heading">{{ .Title }}</h1>
-    {{- if not .Date.IsZero }}
-    <p class="filter-meta">更新于 <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
+  <header class="about-header">
+    <h1 class="page-heading">{{ .Title }}</h1>
+    {{- if not .Lastmod.IsZero }}
+    <p class="filter-meta">更新于 <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2006-01-02" }}</time></p>
     {{- end }}
+    {{ partial "landscape.html" . }}
   </header>
   <div class="prose about-prose">
     {{ .Content }}
   </div>
-  {{- with site.Params.tagline }}
-  <p class="about-sign">
-    <span class="about-sign-rule" aria-hidden="true"></span>
-    <span>
-      {{- range $i, $part := split . "·" -}}
-        {{- if gt $i 0 }}<span class="brand-tagline-dot" aria-hidden="true">·</span>{{ end -}}
-        {{- strings.TrimSpace $part -}}
-      {{- end -}}
-    </span>
-  </p>
-  {{- end }}
 </article>
 {{ end }}
