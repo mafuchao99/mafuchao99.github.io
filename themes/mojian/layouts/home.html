@@ -3,18 +3,56 @@
 {{- $featuredList := where $posts "Params.featured" true -}}
 {{- $featured := cond (gt (len $featuredList) 0) (index $featuredList 0) nil -}}
 
+{{- $categories := slice -}}
+{{- range $posts -}}
+  {{- with .Params.categories -}}
+    {{- $cat := index . 0 -}}
+    {{- if not (in $categories $cat) -}}
+      {{- $categories = $categories | append $cat -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{ if $posts }}
 <h1 class="sr-only">{{ site.Title }}</h1>
+<section class="filter-bar feed-filter" aria-label="文章筛选与检索">
+  {{- if ge (len $categories) 2 }}
+  <div class="category-pills" id="category-pills">
+    <button type="button" class="pill-btn is-active" aria-pressed="true" data-category="全部">全部</button>
+    {{ range $categories }}
+    <button type="button" class="pill-btn" aria-pressed="false" data-category="{{ . }}">{{ . }}</button>
+    {{ end }}
+  </div>
+  {{- else }}
+  <span class="filter-heading">全部文章</span>
+  {{- end }}
+
+  <div class="search-collapsible" id="search-collapsible">
+    <button type="button" class="search-trigger" id="search-toggle" aria-expanded="false" aria-controls="blog-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>检索</span>
+      <span class="search-kbd" aria-hidden="true">/</span>
+    </button>
+    <div class="search-expand-box">
+      <svg class="search-expand-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="search-input" id="blog-search" type="search" placeholder="输入关键词…" aria-label="检索文章">
+      <button type="button" class="search-close" id="search-close" aria-label="收起检索" title="收起">×</button>
+    </div>
+  </div>
+</section>
 
 {{ with $featured }}
 <section class="featured-section" id="featured-section" aria-label="置顶推荐">
   <article class="featured-card">
     <a class="featured-post-link" href="{{ .RelPermalink }}">
+      {{ partial "landscape.html" . }}
       <div class="post-meta-row">
-        <span class="featured-badge">精选置顶</span>
-        {{ with .Params.status }}<span class="status-inline">{{ . }}</span>{{ end }}
-        {{ with .Params.categories }}<span class="category-label">{{ index . 0 }}</span>{{ end }}
-        <span>{{ .Date.Format "2006-01-02" }}</span>
-        <span>约 {{ .ReadingTime }} 分钟 · {{ .WordCount }} 字</span>
+        <span class="featured-badge">
+          <svg viewBox="0 0 12 16" width="11" height="14" fill="currentColor" aria-hidden="true"><path d="M1 1h10v14l-5-3.5L1 15Z"/></svg>
+          置顶
+        </span>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        <span>{{ .ReadingTime }} 分钟阅读</span>
       </div>
       <h2 class="featured-title">{{ .Title }}</h2>
       <p class="featured-summary">{{ .Params.summary | default (.Summary | plainify | truncate 130) }}</p>
@@ -28,45 +66,6 @@
 </section>
 {{ end }}
 
-{{- $categories := slice -}}
-{{- range $posts -}}
-  {{- with .Params.categories -}}
-    {{- $cat := index . 0 -}}
-    {{- if not (in $categories $cat) -}}
-      {{- $categories = $categories | append $cat -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
-<section class="filter-bar" aria-label="文章筛选与检索">
-  {{- if ge (len $categories) 2 }}
-  <div class="category-pills" id="category-pills">
-    <button type="button" class="pill-btn is-active" data-category="全部"><span class="pill-dot" aria-hidden="true"></span>全部</button>
-    {{ range $categories }}
-    <button type="button" class="pill-btn" data-category="{{ . }}"><span class="pill-dot" aria-hidden="true"></span>{{ . }}</button>
-    {{ end }}
-  </div>
-  {{- else }}
-  <span class="filter-heading">全部文章</span>
-  {{- end }}
-
-  {{- if gt (len $posts) 0 }}
-  <div class="search-collapsible" id="search-collapsible">
-    <button type="button" class="search-trigger" id="search-toggle" aria-expanded="false" aria-controls="blog-search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <span>检索</span>
-      <span class="search-kbd" aria-hidden="true">/</span>
-    </button>
-    <div class="search-expand-box">
-      <svg class="search-expand-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input class="search-input" id="blog-search" type="search" placeholder="输入关键词…" aria-label="检索文章">
-      <button type="button" class="search-close" id="search-close" aria-label="收起检索" title="收起">×</button>
-    </div>
-  </div>
-  {{- end }}
-</section>
-
-{{- if gt (len $posts) 0 }}
 <section class="post-list" id="post-list" aria-label="文章列表">
   {{ range $posts }}
   {{- $cat := "" -}}
@@ -80,35 +79,26 @@
     data-search="{{ lower (printf "%s %s %s %s" .Title $summary $cat (delimit (.Params.tags | default slice) " ")) }}"
   >
     <a class="post-item-link" href="{{ .RelPermalink }}">
-      <div class="post-meta-row">
-        <span>{{ .Date.Format "2006-01-02" }}</span>
-        {{ with $cat }}<span class="category-label">{{ . }}</span>{{ end }}
-        {{ with .Params.status }}
-        <span class="status-inline">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M19.88 13.39A8 8 0 1 1 12.7 4.03" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-            <circle cx="18.35" cy="7.13" r="1.7" fill="currentColor"/>
-          </svg>
-          <span>{{ . }}</span>
-        </span>
-        {{ end }}
-        <span>约 {{ .ReadingTime }} 分钟阅读</span>
-      </div>
-      <h3 class="post-item-title">{{ .Title }}</h3>
+      <h2 class="post-item-title">{{ .Title }}</h2>
       <p class="post-item-summary">{{ $summary }}</p>
     </a>
-    {{ with .Params.tags }}
-    <div class="tag-list">
-      {{ range . }}
-      <a class="tag-chip" href="{{ printf "/tags/%s/" (urlize .) | relURL }}"># {{ . }}</a>
+    <div class="post-details">
+      <div class="post-meta-row">
+        {{ with $cat }}<span class="category-label">{{ . }}</span>{{ end }}
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        <span>{{ .ReadingTime }} 分钟阅读</span>
+      </div>
+      {{ with .GetTerms "tags" }}
+      <div class="tag-list">
+        {{ range . }}<a class="tag-chip" href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>{{ end }}
+      </div>
       {{ end }}
     </div>
-    {{ end }}
   </article>
   {{ end }}
 </section>
-<div class="empty-state" id="empty-filter-state" hidden>没有找到匹配的文章，换个关键词或分类试试。</div>
+<div class="empty-state" id="empty-filter-state" role="status" hidden>没有找到匹配的文章，换个关键词或分类试试。</div>
 {{- else }}
-<div class="empty-state home-empty"><span class="empty-dot" aria-hidden="true"></span>暂未落笔，静候第一篇。</div>
+{{ partial "empty-page.html" (dict "kind" "posts" "heading" "暂未落笔，静候第一篇。") }}
 {{- end }}
 {{ end }}

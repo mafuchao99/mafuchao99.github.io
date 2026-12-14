@@ -1,15 +1,13 @@
 {{ define "main" }}
 {{- $isTag := eq .Data.Plural "tags" -}}
 {{- $heading := cond $isTag "标签" "分类" -}}
+{{ if .Data.Terms }}
 <div class="page-shell">
   <header class="filter-bar">
     <h1 class="filter-heading">{{ $heading }}</h1>
-    {{- if gt (len .Data.Terms) 0 }}
     <p class="filter-meta">共 <strong>{{ len .Data.Terms }}</strong> 个{{ $heading }}</p>
-    {{- end }}
   </header>
 
-  {{- if gt (len .Data.Terms) 0 }}
   <div class="tag-cloud">
     {{ range .Data.Terms.ByCount }}
     <a class="tag-cloud-btn" href="{{ .Page.RelPermalink }}">
@@ -17,8 +15,8 @@
     </a>
     {{ end }}
   </div>
-  {{- else }}
-  <div class="empty-state home-empty"><span class="empty-dot" aria-hidden="true"></span>暂无{{ $heading }}，随文而生的脉络会汇集于此。</div>
-  {{- end }}
 </div>
+{{ else }}
+{{ partial "empty-page.html" (dict "kind" .Data.Plural "heading" (printf "暂无%s" $heading) "message" (printf "这里会列出每个%s和对应的文章数。" $heading)) }}
+{{ end }}
 {{ end }}

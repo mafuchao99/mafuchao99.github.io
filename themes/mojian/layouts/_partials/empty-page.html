@@ -1,0 +1,42 @@
+<div class="empty-page">
+  <div class="empty-art" aria-hidden="true">
+    {{ partial "landscape.html" . }}
+    {{- if eq .kind "archive" }}
+    <svg class="empty-object" viewBox="0 0 180 120" fill="var(--paper)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- 三册线装书，书签夹在下册。 -->
+      <path d="M13 100h155m-126 5h66m6 0h16" opacity=".25"/>
+      <path d="M146 76H42c-12 0-12 22 0 22h104q-5-11 0-22Z"/>
+      <path d="M145 80H45q-7 7 0 14h100m-97-9h63m-39 4h64" opacity=".4"/>
+      <path d="M27 55h108c11 0 11 21 0 21H27q6-10 0-21Z"/>
+      <path d="M28 59h104q6 7 0 13H28m8-8h72m-47 4h63" opacity=".4"/>
+      <path d="M42 34h109l-6 5v11l6 5H42c-12 0-12-21 0-21Z"/>
+      <path d="M149 38H48q-6 7 0 13h101m-93-8h75m-44 4h51" opacity=".4"/>
+      <path d="M53 34v21m-5-18h10m-10 15h10m-9 24v22m-5-18h10m-10 14h10M124 55v21m-5-18h10m-10 15h10"/>
+      <path d="M107 86h11v22l-5.5-5-5.5 5Z" stroke="none" fill="var(--accent)"/>
+    </svg>
+    {{- else if or (eq .kind "tags") (eq .kind "categories") }}
+    <svg class="empty-object" viewBox="0 0 180 120" fill="var(--paper)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- 穿上朱红细绳的两张纸签。 -->
+      <path d="M23 104h134m-99 5h47m8 0h12" opacity=".25"/>
+      <g transform="rotate(-29 98 44)">
+        <path d="M77 43 90 28h16l13 15v57H77Z"/>
+        <path d="M82 47 93 33h10l11 14v48H82Z" opacity=".35"/>
+        <circle cx="98" cy="41" r="3.5"/>
+      </g>
+      <g transform="rotate(25 91 40)">
+        <path d="M68 43 81 28h20l13 15v61H68Z"/>
+        <path d="M73 46 84 33h14l11 13v53H73Z" opacity=".35"/>
+        <circle cx="91" cy="41" r="3.5"/>
+        <path d="M87 64v17m8-17v17M82 69h18m-18 7h18" transform="skewX(-9) translate(11)" stroke-width="2"/>
+      </g>
+      <path d="M90 41C114 5 68 5 89 27c9 9 31 3 36-12m-27 26Q90 28 95 20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    </svg>
+    {{- end }}
+  </div>
+  <h1>{{ .heading }}</h1>
+  {{- with .message }}
+  <p>{{ . }}</p>
+  {{- else }}
+  <a href="{{ "/about/" | relURL }}">关于这个博客 <span aria-hidden="true">→</span></a>
+  {{- end }}
+</div>

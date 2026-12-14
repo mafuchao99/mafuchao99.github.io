@@ -91,7 +91,10 @@
       searchInput.value = "";
       applyFilter();
       searchWrap.classList.remove("is-open");
-      if (searchToggle) searchToggle.setAttribute("aria-expanded", "false");
+      if (searchToggle) {
+        searchToggle.setAttribute("aria-expanded", "false");
+        searchToggle.focus({ preventScroll: true });
+      }
     };
 
     if (pillsWrap) {
@@ -101,6 +104,7 @@
         activeCategory = btn.dataset.category || "全部";
         pillsWrap.querySelectorAll("[data-category]").forEach((el) => {
           el.classList.toggle("is-active", el === btn);
+          el.setAttribute("aria-pressed", String(el === btn));
         });
         applyFilter();
       });
@@ -143,23 +147,91 @@
     }
   }
 
-  /* ---------- Code Block Header & Copy ---------- */
-  document.querySelectorAll(".prose .highlight").forEach((block) => {
-    const code = block.querySelector("pre code");
-    if (!code) return;
+  /* ---------- Code blocks ---------- */
+  const languageLabels = new Map([
+    ["fallback", "纯文本"], ["text", "纯文本"], ["java", "Java"],
+    ["javascript", "JavaScript"], ["python", "Python"], ["markdown", "Markdown"]
+  ]);
+  document.querySelectorAll(".prose pre > code").forEach((code, index) => {
+    const pre = code.parentElement;
+    let block = pre.closest(".highlight");
+    if (!block) {
+      block = document.createElement("div");
+      block.className = "highlight";
+      pre.before(block);
+      block.append(pre);
+    }
+
+    const source = code.textContent;
+    const lines = source.replace(/\n$/, "").split("\n").length;
     const lang = code.dataset.lang || "text";
     const head = document.createElement("div");
     head.className = "code-block-head";
-    head.innerHTML = `<span>${lang}</span><button type="button" class="code-copy-btn">复制</button>`;
-    const copyBtn = head.querySelector(".code-copy-btn");
-    copyBtn.addEventListener("click", () => {
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(code.textContent || "").then(() => {
-        copyBtn.textContent = "已复制";
-        setTimeout(() => { copyBtn.textContent = "复制"; }, 1400);
-      });
-    });
+    head.innerHTML = `
+      <span class="code-lang"></span>
+      <button type="button" class="code-wrap-btn" aria-pressed="false" hidden>自动换行</button>
+      <button type="button" class="code-copy-btn" aria-live="polite">复制</button>`;
+    head.querySelector(".code-lang").textContent = languageLabels.get(lang) || lang.toUpperCase();
     block.prepend(head);
+    pre.id ||= `code-block-${index + 1}`;
+    pre.tabIndex = 0;
+
+    // Chroma 将每个源码行放在独立的 span 中。行号不写入源码。
+    if (lines > 1 && code.childElementCount === lines && code.firstElementChild.matches("span")) {
+      code.classList.add("numbered");
+    }
+
+    const wrap = head.querySelector(".code-wrap-btn");
+    wrap.setAttribute("aria-controls", pre.id);
+    const syncWrap = () => {
+      wrap.hidden = !pre.classList.contains("is-wrapped") && pre.scrollWidth <= pre.clientWidth;
+    };
+    wrap.addEventListener("click", () => {
+      const wrapped = pre.classList.toggle("is-wrapped");
+      wrap.setAttribute("aria-pressed", String(wrapped));
+      pre.scrollLeft = 0;
+      syncWrap();
+    });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(syncWrap).observe(pre);
+    } else {
+      syncWrap();
+    }
+
+    const copy = head.querySelector(".code-copy-btn");
+    let resetCopy;
+    copy.addEventListener("click", async () => {
+      clearTimeout(resetCopy);
+      try {
+        await navigator.clipboard.writeText(source);
+        copy.textContent = "已复制";
+      } catch {
+        copy.textContent = "请手动复制";
+      }
+      resetCopy = setTimeout(() => { copy.textContent = "复制"; }, 1800);
+    });
+
+    if (lines > 24) {
+      const fold = document.createElement("button");
+      fold.type = "button";
+      fold.className = "code-fold-btn";
+      fold.setAttribute("aria-controls", pre.id);
+      const setExpanded = (expanded) => {
+        pre.classList.toggle("is-folded", !expanded);
+        fold.setAttribute("aria-expanded", String(expanded));
+        fold.textContent = expanded ? "收起代码 ↑" : `展开全部 ${lines} 行 ↓`;
+        syncWrap();
+      };
+      fold.addEventListener("click", () => {
+        const expanded = fold.getAttribute("aria-expanded") === "true";
+        setExpanded(!expanded);
+        if (expanded && block.getBoundingClientRect().top < 0) {
+          block.scrollIntoView({ behavior: "instant", block: "start" });
+        }
+      });
+      block.append(fold);
+      setExpanded(false);
+    }
   });
 
   /* ---------- Reading Progress, TOC Scrollspy, Anchors, Lightbox & Back-to-Top ---------- */
@@ -168,6 +240,14 @@
     const backToTopBtn = document.getElementById("back-to-top");
     const backToTopRing = document.getElementById("back-to-top-progress");
     const ringCircumference = 2 * Math.PI * 18;
+    const tocToggle = document.querySelector(".toc-toggle");
+    if (tocToggle) {
+      tocToggle.hidden = false;
+      tocToggle.addEventListener("click", () => {
+        const expanded = tocToggle.getAttribute("aria-expanded") === "true";
+        tocToggle.setAttribute("aria-expanded", String(!expanded));
+      });
+    }
     const tocLinks = Array.from(document.querySelectorAll("#TableOfContents a"));
     const headings = tocLinks
       .map((link) => {
@@ -263,7 +343,7 @@
       if (headings.length) {
         let active = headings[0];
         for (const item of headings) {
-          if (item.el.getBoundingClientRect().top <= 120) {
+          if (ratio === 1 || item.el.getBoundingClientRect().top <= 120) {
             active = item;
           }
         }
