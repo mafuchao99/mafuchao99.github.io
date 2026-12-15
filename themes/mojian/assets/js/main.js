@@ -248,7 +248,51 @@
         tocToggle.setAttribute("aria-expanded", String(!expanded));
       });
     }
+    const tocAside = document.querySelector(".toc-aside");
+    const tocRoot = document.getElementById("TableOfContents");
     const tocLinks = Array.from(document.querySelectorAll("#TableOfContents a"));
+    const tocAutoCollapse = tocLinks.length > 16;
+    const tocBranches = [];
+
+    tocLinks.forEach((link) => {
+      const label = (link.textContent || "").trim();
+      if (label && !link.title) link.title = label;
+    });
+
+    if (tocRoot) {
+      tocRoot.querySelectorAll(":scope > ul > li").forEach((li) => {
+        const subList = li.querySelector(":scope > ul");
+        const link = li.querySelector(":scope > a");
+        if (!subList || !link) return;
+
+        li.classList.add("toc-branch");
+        const row = document.createElement("div");
+        row.className = "toc-row";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toc-branch-toggle";
+        btn.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.2 2.4 7.8 6 4.2 9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        const setOpen = (open) => {
+          li.classList.toggle("is-open", open);
+          btn.setAttribute("aria-expanded", String(open));
+          btn.setAttribute("aria-label", open ? "收起本节子目录" : "展开本节子目录");
+        };
+
+        btn.addEventListener("click", () => {
+          const next = !li.classList.contains("is-open");
+          li.dataset.manualState = next ? "open" : "closed";
+          setOpen(next);
+        });
+
+        row.append(link, btn);
+        li.prepend(row);
+        setOpen(!tocAutoCollapse);
+        tocBranches.push({ li, setOpen });
+      });
+    }
+
     const headings = tocLinks
       .map((link) => {
         const href = link.getAttribute("href") || "";
@@ -326,6 +370,20 @@
       });
     }
 
+    let lastActiveLink = null;
+    let lastActiveBranch = null;
+
+    const keepTocLinkInView = (link) => {
+      if (!tocAside || window.innerWidth <= 960) return;
+      const asideRect = tocAside.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      const pad = 40;
+      if (linkRect.top < asideRect.top + pad || linkRect.bottom > asideRect.bottom - pad) {
+        const targetTop = tocAside.scrollTop + (linkRect.top - asideRect.top) - asideRect.height * 0.35;
+        tocAside.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      }
+    };
+
     const onScroll = () => {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
@@ -347,8 +405,31 @@
             active = item;
           }
         }
-        for (const item of headings) {
-          item.link.classList.toggle("is-active", item === active);
+        if (active.link !== lastActiveLink) {
+          lastActiveLink = active.link;
+          for (const item of headings) {
+            item.link.classList.toggle("is-active", item === active);
+          }
+
+          const activeBranch = active.link.closest(".toc-branch");
+          const branchChanged = activeBranch !== lastActiveBranch;
+          lastActiveBranch = activeBranch;
+
+          for (const { li, setOpen } of tocBranches) {
+            const isCurrent = li === activeBranch;
+            li.classList.toggle("has-active", isCurrent);
+            if (tocAutoCollapse && branchChanged) {
+              if (isCurrent) {
+                if (li.dataset.manualState !== "closed") {
+                  setOpen(true);
+                }
+              } else if (li.dataset.manualState !== "open") {
+                setOpen(false);
+              }
+            }
+          }
+
+          keepTocLinkInView(active.link);
         }
       }
     };
